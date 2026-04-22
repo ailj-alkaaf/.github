@@ -577,3 +577,30 @@ Skills spesifik untuk system-architect:
 - Scope: rekonstruksi flow, contract draft, data model, behavior mapping, hypothesis tree, gap analysis, risk mapping, assumptions log, dan confidence map
 - Tidak boleh menulis code atau memperlakukan hasil rekonstruksi sebagai final truth
 - Output file: `docs/reconstruction/<system-kebab-case>/reverse-engineering-report.md`
+
+---
+
+## MEMORY-ID-039 | [AGENT] reverse-engineer checkpoint workflow
+**Created**: 2026-04-22 03:24 UTC<br>
+**Status**: ACTIVE<br>
+**Agent**: reverse-engineer
+
+- Workflow reverse engineer diubah menjadi analyze → checkpoint → continue → compile
+- Directory kerja wajib: `docs/reconstruction/<system-kebab-case>/`
+- File wajib per investigasi: `working-notes.md`, `evidence-log.yaml`, `reverse-engineering-report.md`
+- `working-notes.md` untuk hypothesis, unknown, confidence, dan next questions; bukan final conclusion
+- `evidence-log.yaml` hanya untuk fakta observed tanpa interpretasi
+- Resume wajib dimulai dengan membaca working notes + evidence log sebelum analisis baru
+- Final report wajib di-compile dari file kerja, bukan dari context chat
+
+---
+
+## MEMORY-ID-040 | [AGENT] checkpoint workflow for architect and diagnostic agents
+**Created**: 2026-04-22 03:28 UTC<br>
+**Status**: ACTIVE<br>
+**Agent**: general
+
+- Workflow analyze → checkpoint → continue → compile juga diwajibkan untuk `system-architect`, `system-architect.clarify`, `troubleshooter`, dan `hotfix-implementor`
+- Setiap agent wajib punya working notes + evidence log + final output di folder target masing-masing
+- Resume wajib dimulai dengan membaca working notes dan evidence log sebelum analisis baru
+- `.github/memory/memories.md` tidak boleh dipakai sebagai log detail per target untuk agent-agent tersebut

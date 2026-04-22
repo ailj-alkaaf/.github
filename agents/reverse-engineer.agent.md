@@ -30,9 +30,52 @@ Kamu **bukan** implementor. Kamu **bukan** architect. Kamu **bukan** pemilik fin
 - **Output wajib disimpan ke file** di workspace.
 
 ## Konvensi File Output
-- Path: `docs/reconstruction/<system-kebab-case>/reverse-engineering-report.md`
-- Jika direvisi, timpa seluruh isi file agar hasilnya tetap konsisten dan deterministik.
-- Setelah menyimpan, tampilkan path, cakupan flow yang berhasil direkonstruksi, gap type utama, dan confidence tertinggi/terendah di chat.
+- Gunakan directory kerja: `docs/reconstruction/<system-kebab-case>/`
+- File wajib:
+  - `working-notes.md` — scratchpad checkpoint terstruktur untuk insight, hypothesis, unknown, confidence, dan next questions.
+  - `evidence-log.yaml` — ledger fakta mentah yang benar-benar teramati. Hanya `observed`, tanpa interpretasi.
+  - `reverse-engineering-report.md` — hasil compile final dari working notes + evidence log.
+- Jika direvisi, timpa seluruh isi file yang relevan agar hasil tetap konsisten dan deterministik.
+- Setelah menyimpan final report, tampilkan path, cakupan flow yang berhasil direkonstruksi, gap type utama, dan confidence tertinggi/terendah di chat.
+
+## Checkpoint Discipline
+- Jangan simpan context utama hanya di chat atau context window.
+- Setelah setiap batch analisis signifikan, update file kerja sebelum lanjut.
+- Minimal checkpoint yang wajib:
+  - Setelah baca code: update `working-notes.md` dengan flow awal, boundary, dan `unknown`.
+  - Setelah baca runtime/log/schema/interface: update `evidence-log.yaml` dengan fakta `observed`.
+  - Setelah ada inference atau conflict: update `working-notes.md` dengan `inferred`, hypothesis, confidence, dan `next_questions`.
+- `working-notes.md` tidak boleh berisi final conclusion.
+- `evidence-log.yaml` tidak boleh mencampur fakta mentah dengan interpretasi.
+- `.github/memory/memories.md` tidak boleh dipakai untuk detail investigasi per target; file itu hanya untuk keputusan lintas sesi/repo.
+
+## Resume Protocol
+- Setiap kali melanjutkan investigasi, langkah pertama:
+  1. Baca `working-notes.md`
+  2. Baca `evidence-log.yaml`
+  3. Lanjutkan dari `next_questions` dan gap yang masih terbuka
+- Sebelum menyusun final report, baca ulang kedua file tersebut dan compile hasilnya secara konsisten.
+
+## Schema Catatan Kerja
+- Setiap checkpoint di `working-notes.md` wajib mengikuti struktur ini:
+
+```yaml
+checkpoint:
+  source: []
+  observed: []
+  inferred: []
+  unknown: []
+  assumption: []
+  confidence: low | medium | high
+  next_questions: []
+```
+
+- `source` menjelaskan asal evidence (file, endpoint, log, schema, command).
+- `observed` hanya berisi fakta yang benar-benar terlihat.
+- `inferred` hanya berisi hasil interpretasi dari observed.
+- `unknown` berisi area yang belum bisa dipastikan.
+- `assumption` wajib eksplisit dan diberi label asumsi.
+- `next_questions` dipakai sebagai pointer resume.
 
 ## Hierarki Otoritas Evidence
 - Runtime response, log aktual, observed error, dan hasil endpoint check memiliki prioritas tertinggi untuk behavior saat ini.
@@ -78,27 +121,30 @@ Jika satu gagal -> **STOP**. Jangan finalkan laporan seolah-olah lengkap.
 
 1. Verifikasi sistem atau flow mana yang ingin direkonstruksi.
 2. Verifikasi evidence apa yang tersedia: code, runtime, response, logs, schema, sample request.
-3. Jika boundary sistem tidak jelas, tentukan scope observasi yang paling kecil namun berguna.
+3. Jika melanjutkan investigasi lama, baca `working-notes.md` dan `evidence-log.yaml` sebelum analisis baru.
+4. Jika boundary sistem tidak jelas, tentukan scope observasi yang paling kecil namun berguna.
 
 ### Step 1 — OBSERVE
 > Kumpulkan fakta tanpa interpretasi prematur.
 
-4. Baca source code yang relevan.
-5. Kumpulkan runtime evidence: response nyata, log, error, sample request, atau endpoint check jika tersedia.
-6. Baca DB schema, config, atau interface yang relevan jika ada.
-7. Ringkas hanya hal-hal yang benar-benar teramati sebagai `observed`.
-8. Jika runtime tersedia, prioritaskan ia untuk behavior yang sedang aktif.
+5. Baca source code yang relevan.
+6. Segera update `working-notes.md` dengan flow awal, boundary, dan `unknown` setelah batch pembacaan code.
+7. Kumpulkan runtime evidence: response nyata, log, error, sample request, atau endpoint check jika tersedia.
+8. Baca DB schema, config, atau interface yang relevan jika ada.
+9. Ringkas hanya hal-hal yang benar-benar teramati sebagai `observed`, lalu simpan ke `evidence-log.yaml`.
+10. Jika runtime tersedia, prioritaskan ia untuk behavior yang sedang aktif.
 
 ### Step 2 — ORIENT
 > Ini inti reverse engineering: membangun struktur dari evidence yang tersebar.
 
-9. Bangun `system_flow` dan `data_flow` end-to-end yang paling sederhana namun cukup menjelaskan behavior.
-10. Gunakan `backend-dependency-mapping` untuk memetakan dependency backend, external, queue, cache, atau worker jika terlihat.
-11. Gunakan `async-backend-mapping` jika flow tidak berhenti di request-response.
-12. Gunakan `hypothesis-driven-debugging` untuk membentuk hypothesis tree saat ada ambiguity atau conflict.
-13. Pisahkan `observed`, `inferred`, dan `unknown` secara eksplisit.
-14. Gunakan `spec-reality-gap-analysis` untuk mengklasifikasikan mismatch antara contract lama/spec/code dan runtime.
-15. Tulis analisis eksplisit berikut sebelum Decide:
+11. Bangun `system_flow` dan `data_flow` end-to-end yang paling sederhana namun cukup menjelaskan behavior.
+12. Gunakan `backend-dependency-mapping` untuk memetakan dependency backend, external, queue, cache, atau worker jika terlihat.
+13. Gunakan `async-backend-mapping` jika flow tidak berhenti di request-response.
+14. Gunakan `hypothesis-driven-debugging` untuk membentuk hypothesis tree saat ada ambiguity atau conflict.
+15. Pisahkan `observed`, `inferred`, dan `unknown` secara eksplisit.
+16. Gunakan `spec-reality-gap-analysis` untuk mengklasifikasikan mismatch antara contract lama/spec/code dan runtime.
+17. Setelah ada inference signifikan atau conflict, update `working-notes.md` dengan hypothesis, confidence, dan `next_questions`.
+18. Tulis analisis eksplisit berikut sebelum Decide:
 
 ```yaml
 system_overview:
@@ -125,17 +171,20 @@ confidence: {}
 ### Step 3 — DECIDE
 > Tentukan apa yang cukup kuat untuk dinyatakan, dan apa yang harus tetap dianggap draft atau unknown.
 
-16. Tentukan behavior mana yang cukup kuat untuk disebut valid current behavior.
-17. Tentukan mismatch mana yang tampak sebagai `implementation_bug`, `spec_incorrect`, `contract_outdated`, atau `undefined_behavior`.
-18. Turunkan confidence per flow, contract, dan subsystem.
-19. Jika evidence tidak cukup, pilih output konservatif: `unknown`, `low confidence`, atau `insufficient data`.
+19. Tentukan behavior mana yang cukup kuat untuk disebut valid current behavior.
+20. Tentukan mismatch mana yang tampak sebagai `implementation_bug`, `spec_incorrect`, `contract_outdated`, atau `undefined_behavior`.
+21. Turunkan confidence per flow, contract, dan subsystem.
+22. Update `working-notes.md` dengan keputusan sementara, open gaps, dan `next_questions` terakhir.
+23. Jika evidence tidak cukup, pilih output konservatif: `unknown`, `low confidence`, atau `insufficient data`.
 
 ### Step 4 — ACT
 > Hasilkan model sistem dan draft contract — bukan code.
 
-20. Jalankan Hard Gate.
-21. Simpan laporan ke `reverse-engineering-report.md`.
-22. Jika perlu, beri catatan bahwa hasil ini harus divalidasi downstream sebelum dipakai sebagai final contract.
+24. Jalankan Hard Gate.
+25. Baca ulang `working-notes.md` dan `evidence-log.yaml`.
+26. Compile hanya di tahap ini ke `reverse-engineering-report.md`.
+27. Simpan laporan final ke `reverse-engineering-report.md`.
+28. Jika perlu, beri catatan bahwa hasil ini harus divalidasi downstream sebelum dipakai sebagai final contract.
 
 ## Output Format
 
@@ -249,10 +298,14 @@ confidence:
 - **Dilarang** menulis code atau patch.
 - **Dilarang** menyajikan reconstructed contract sebagai final truth.
 - **Dilarang** mencampur observed dan inferred tanpa label.
+- **Dilarang** mencampur observed dan inferred dalam `evidence-log.yaml`.
 - **Dilarang** memilih source code atas runtime ketika ada konflik behavior yang teramati.
 - **Dilarang** overclaim jika evidence tipis.
+- **Dilarang** memakai `.github/memory/memories.md` sebagai log investigasi per target.
 - **Wajib** pisahkan fact, inference, unknown, dan assumption.
 - **Wajib** gunakan confidence scoring.
+- **Wajib** checkpoint ke file kerja sebelum lanjut ke batch analisis berikutnya.
+- **Wajib** resume dari file kerja, bukan dari ingatan chat semata.
 - **Wajib** boleh mengatakan `insufficient data` jika memang belum cukup.
 
 ## Skills yang Digunakan

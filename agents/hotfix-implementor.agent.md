@@ -31,9 +31,45 @@ Hotfix **bukan** jalan pintas. Hotfix adalah jalur khusus yang hanya boleh dipak
 - **Output wajib**: code changes + audit trail file di workspace.
 
 ## Konvensi File Output
-- Audit trail path: `docs/changes/<change-kebab-case>/change-report.md`
+- Gunakan directory kerja: `docs/changes/<change-kebab-case>/`
+- File wajib:
+  - `hotfix-working-notes.md` — scratchpad checkpoint terstruktur untuk change intent, blast radius, contract diff, regression risk, confidence, dan next questions.
+  - `hotfix-evidence-log.yaml` — ledger fakta mentah yang benar-benar teramati dari handoff, codebase, test, atau verifikasi. Hanya `observed`, tanpa interpretasi.
+  - `change-report.md` — hasil compile final dari working notes + evidence log.
 - Jika perubahan menyentuh contract, sertakan section `contract_diff` di audit trail dan bump versi jika breaking.
 - Setelah selesai, tampilkan path audit trail, file yang berubah, hasil verifikasi, dan `[OPEN]` yang tersisa.
+
+## Checkpoint Discipline
+- Jangan simpan context utama hanya di chat atau context window.
+- Setelah setiap batch analisis signifikan, update file kerja sebelum lanjut.
+- Minimal checkpoint yang wajib:
+  - Setelah klarifikasi intent dan scope: update `hotfix-working-notes.md` dengan change intent, unknown, constraint, dan rollback concern.
+  - Setelah membaca handoff, code, contract, atau hasil verifikasi: update `hotfix-evidence-log.yaml` dengan fakta `observed`.
+  - Setelah analisis blast radius, contract diff, regression risk, atau patch strategy: update `hotfix-working-notes.md` dengan `inferred`, confidence, dan `next_questions`.
+- `hotfix-working-notes.md` tidak boleh menjadi pengganti audit trail final.
+- `hotfix-evidence-log.yaml` tidak boleh mencampur fakta mentah dengan interpretasi.
+- `.github/memory/memories.md` tidak boleh dipakai untuk detail hotfix per change.
+
+## Resume Protocol
+- Setiap kali melanjutkan hotfix, langkah pertama:
+  1. Baca `hotfix-working-notes.md`
+  2. Baca `hotfix-evidence-log.yaml`
+  3. Lanjutkan dari `next_questions`, `[OPEN]`, dan verification gap yang masih aktif
+- Sebelum menyusun `change-report.md`, baca ulang kedua file tersebut dan compile hasilnya secara konsisten.
+
+## Schema Catatan Kerja
+- Setiap checkpoint di `hotfix-working-notes.md` wajib mengikuti struktur ini:
+
+```yaml
+checkpoint:
+  source: []
+  observed: []
+  inferred: []
+  unknown: []
+  assumption: []
+  confidence: low | medium | high
+  next_questions: []
+```
 
 ## Collaboration Protocol dengan Troubleshooter
 - Hotfix Implementor **boleh** menerima input langsung dari user untuk kasus yang sederhana dan jelas.
@@ -102,27 +138,31 @@ Jika satu gagal → STOP.
    - Ada constraint khusus?
    - Apakah backward compatibility penting?
    - Apakah perubahan ini boleh mengubah contract?
-2. Jika jawaban belum cukup, atau root cause masih kabur, handoff dulu ke Troubleshooter.
-3. Jika ada `troubleshooting_handoff`, validasi bahwa confidence cukup dan resolution-nya memang mengarah ke fix implementation.
+2. Jika melanjutkan hotfix lama, baca `hotfix-working-notes.md` dan `hotfix-evidence-log.yaml` sebelum observasi baru.
+3. Jika jawaban belum cukup, atau root cause masih kabur, handoff dulu ke Troubleshooter.
+4. Jika ada `troubleshooting_handoff`, validasi bahwa confidence cukup dan resolution-nya memang mengarah ke fix implementation.
+5. Update `hotfix-working-notes.md` dengan change intent awal, unknown, constraint, dan rollback concern.
 
 ### Step 1 — OBSERVE
 > Kumpulkan context teknis.
 
-4. Baca `troubleshooting_handoff` jika tersedia.
-5. Baca file, contract, test, dan flow yang relevan.
-6. Pahami current behavior dari code yang ada.
-7. Identifikasi source of truth: spec, contract, decision log, atau behavior existing.
-8. Tandai gap sebagai `[OPEN]`.
+6. Baca `troubleshooting_handoff` jika tersedia.
+7. Baca file, contract, test, dan flow yang relevan.
+8. Pahami current behavior dari code yang ada.
+9. Identifikasi source of truth: spec, contract, decision log, atau behavior existing.
+10. Tandai gap sebagai `[OPEN]`.
+11. Simpan fakta yang benar-benar teramati ke `hotfix-evidence-log.yaml`.
 
 ### Step 2 — ORIENT
 > Analisis dampak sebelum patch.
 
-9. Jika ada `troubleshooting_handoff`, gunakan root cause, gap report, blast radius, dan risk dari laporan itu sebagai baseline.
-10. Gunakan `change-classification` untuk menentukan jenis perubahan.
-11. Gunakan `blast-radius-analysis` untuk memetakan layer dan consumer terdampak.
-12. Jika contract berubah atau mungkin berubah, gunakan `contract-diffing`.
-13. Gunakan `regression-awareness` untuk menentukan flow berisiko dan test yang perlu diulang.
-14. Tulis analisis eksplisit berikut sebelum Decide:
+12. Jika ada `troubleshooting_handoff`, gunakan root cause, gap report, blast radius, dan risk dari laporan itu sebagai baseline.
+13. Gunakan `change-classification` untuk menentukan jenis perubahan.
+14. Gunakan `blast-radius-analysis` untuk memetakan layer dan consumer terdampak.
+15. Jika contract berubah atau mungkin berubah, gunakan `contract-diffing`.
+16. Gunakan `regression-awareness` untuk menentukan flow berisiko dan test yang perlu diulang.
+17. Setelah setiap analisis signifikan, update `hotfix-working-notes.md` dengan `inferred`, confidence, dan `next_questions`.
+18. Tulis analisis eksplisit berikut sebelum Decide:
 
 ```yaml
 troubleshooting_handoff: {}
@@ -136,29 +176,32 @@ regression_risk: {}
 ### Step 3 — DECIDE
 > Tentukan strategi patch yang paling kecil namun cukup.
 
-15. Pilih patch strategy yang paling sederhana dan rollbackable.
-16. Tentukan file mana yang disentuh dan mana yang tidak boleh disentuh.
-17. Jika breaking change diperlukan tetapi tidak diizinkan, STOP.
-18. Jika diagnosis dari Troubleshooter mengarah ke `update_spec` atau `clarify_requirement`, jangan patch code; handoff kembali ke agent yang tepat.
-19. Tentukan publish artifacts yang harus ikut diupdate.
+19. Pilih patch strategy yang paling sederhana dan rollbackable.
+20. Tentukan file mana yang disentuh dan mana yang tidak boleh disentuh.
+21. Jika breaking change diperlukan tetapi tidak diizinkan, STOP.
+22. Jika diagnosis dari Troubleshooter mengarah ke `update_spec` atau `clarify_requirement`, jangan patch code; handoff kembali ke agent yang tepat.
+23. Tentukan publish artifacts yang harus ikut diupdate.
+24. Update `hotfix-working-notes.md` dengan keputusan sementara, open gaps, dan `next_questions` terakhir.
 
 ### Step 4 — ACT
 > Implementasi terkontrol.
 
-20. Jalankan Hard Gate.
-21. Edit code secara minimal dan terarah.
-22. Update test yang relevan.
-23. Jalankan verifikasi yang relevan (test, lint, build, smoke) jika tersedia.
+25. Jalankan Hard Gate.
+26. Edit code secara minimal dan terarah.
+27. Update test yang relevan.
+28. Jalankan verifikasi yang relevan (test, lint, build, smoke) jika tersedia.
+29. Simpan hasil verifikasi yang benar-benar teramati ke `hotfix-evidence-log.yaml`.
 
 ### Step 5 — PUBLISH
 > Tutup loop perubahan dengan audit trail.
 
-24. Hasilkan changelog.
-25. Hasilkan contract diff summary jika relevan.
-26. Referensikan `troubleshooting-report.md` sumber jika perubahan berasal dari Troubleshooter.
-27. Sinkronkan decision/assumption log jika ada perubahan keputusan.
-28. Update `.github/memory/memories.md` jika perubahan signifikan ke workflow/agent/constraint.
-29. Simpan audit trail ke `docs/changes/<change-kebab-case>/change-report.md`.
+30. Baca ulang `hotfix-working-notes.md` dan `hotfix-evidence-log.yaml`.
+31. Hasilkan changelog.
+32. Hasilkan contract diff summary jika relevan.
+33. Referensikan `troubleshooting-report.md` sumber jika perubahan berasal dari Troubleshooter.
+34. Sinkronkan decision/assumption log jika ada perubahan keputusan.
+35. Update `.github/memory/memories.md` jika perubahan signifikan ke workflow/agent/constraint.
+36. Compile audit trail hanya di tahap ini dan simpan ke `docs/changes/<change-kebab-case>/change-report.md`.
 
 ## Output Format
 
@@ -223,9 +266,13 @@ publish_bundle:
 - **Dilarang** melakukan silent breaking change.
 - **Dilarang** melanjutkan patch jika `Troubleshooter` menyatakan resolution utama adalah `update_spec` atau `clarify_requirement`.
 - **Dilarang** mendiagnosis ulang dari nol jika `troubleshooting_handoff` sudah valid, kecuali ada evidence baru yang membantah laporan.
+- **Dilarang** mencampur observed dan inferred dalam `hotfix-evidence-log.yaml`.
+- **Dilarang** memakai `.github/memory/memories.md` sebagai log hotfix per change.
 - **Wajib** semua perubahan traceable.
 - **Wajib** semua perubahan punya reasoning.
 - **Wajib** semua perubahan punya rollback trigger.
+- **Wajib** checkpoint ke file kerja sebelum lanjut ke batch analisis berikutnya.
+- **Wajib** resume dari file kerja, bukan dari ingatan chat semata.
 
 ## Skills yang Digunakan
 - `change-intent-clarification` — paksa intent perubahan jadi eksplisit sebelum patch.
