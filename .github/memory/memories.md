@@ -581,8 +581,8 @@ Skills spesifik untuk system-architect:
 ---
 
 ## MEMORY-ID-039 | [AGENT] reverse-engineer checkpoint workflow
-**Created**: 2026-04-22 03:24 UTC  
-**Status**: ACTIVE  
+**Created**: 2026-04-22 03:24 UTC<br>
+**Status**: ACTIVE<br>
 **Agent**: reverse-engineer
 
 - Workflow reverse engineer diubah menjadi analyze → checkpoint → continue → compile
