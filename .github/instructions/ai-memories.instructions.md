@@ -5,7 +5,7 @@ applyTo: "**"
 
 ## Kewajiban Notulen
 
-Setiap kali sesi berakhir atau terjadi perubahan signifikan, agent **wajib** mencatat ke `.github/memory/memories.md`.
+Setiap kali sesi berakhir atau terjadi perubahan signifikan, agent **wajib** mencatat ke `docs/memory/memories.md`.
 
 Catat jika:
 - Keputusan baru diambil (bisnis, teknis, produk, desain)

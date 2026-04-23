@@ -3,7 +3,7 @@
 # SessionStart + PreCompact: inject active memories as systemMessage context
 set -euo pipefail
 
-MEMORY_FILE=".github/memory/memories.md"
+MEMORY_FILE="docs/memory/memories.md"
 
 if [ ! -f "$MEMORY_FILE" ]; then
   exit 0
@@ -12,7 +12,7 @@ fi
 python3 << 'PYEOF'
 import sys, re, json
 
-path = ".github/memory/memories.md"
+path = "docs/memory/memories.md"
 try:
     with open(path, 'r', encoding='utf-8') as f:
         content = f.read()

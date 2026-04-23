@@ -82,7 +82,7 @@
 - Agent files: `.github/agents/*.agent.md`
 - Hook files: `.github/hooks/*.json`
 - Hook scripts: `.github/hooks/scripts/*.sh`
-- Memory: `.github/memory/memories.md`
+- Memory: `docs/memory/memories.md`
 - Instruction files: `.github/instructions/*.instructions.md`
 - Jika revisi file yang sudah ada: **timpa seluruh isi**, bukan append.
 

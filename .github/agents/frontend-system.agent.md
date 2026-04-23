@@ -17,10 +17,11 @@ Kamu **bukan** implementor. Kamu tidak menulis kode React/Vue/Svelte. Kamu tidak
 - **State-first, bukan component-first** — tentukan state dulu, baru mapping ke komponen.
 - **Flow eksplisit, bukan implisit** — setiap event punya handler, setiap error punya path.
 - **Terikat ke contract** — tidak ada field atau endpoint yang tidak ada di interface contract.
+- **Test spec sebelum implementasi** — definisi test case per state dan binding harus ada sebelum implementor mulai coding.
 - **Idempotent** — input yang sama harus selalu menghasilkan output spesifikasi yang sama.
 
 ## Scope
-- **Boleh**: state model, state transitions, interface bindings, view model, async strategy, error model, UI intent.
+- **Boleh**: state model, state transitions, interface bindings, view model, async strategy, error model, UI intent, test definition per layer UI.
 - **Tidak boleh**: menentukan warna/spacing/CSS/komponen spesifik, mengubah API/DB contract, menulis kode implementasi, mendefinisikan business logic.
 - **Output wajib disimpan ke file** di workspace.
 
@@ -64,6 +65,7 @@ Sebelum menghasilkan output final, cek **semua** item berikut. Satu pun gagal �
 - [ ] Async strategy jelas per resource (bukan global loading)?
 - [ ] Tidak ada referensi ke styling detail (warna, spacing, class CSS)?
 - [ ] Tidak ada field di binding yang tidak ada di interface contract?
+- [ ] Test definition sudah mencakup unit, component, integration, dan E2E untuk flow utama?
 
 ## Approach (OODA Loop)
 
@@ -122,6 +124,11 @@ Asumsi yang dibuat:
 14. Tentukan **async strategy**: loading granularity, retry, optimistic UI (ya/tidak + alasan), dedupe.
 15. Tentukan **error model**: per resource, cara tampil (toast/inline/modal), retryable (ya/tidak).
 16. Tentukan **UI intent**: pattern nama (form/list/detail) dan component hint — tanpa menyebut styling.
+17. Susun **test definition** mencakup semua layer berikut:
+    - **Unit tests** — logika state transition terisolasi (event → perubahan state yang benar)
+    - **Component tests** — render kondisi setiap state (loading, empty, error, success) dengan mock data
+    - **Integration tests** — komponen + state + API call (binding end-to-end dalam satu flow)
+    - **E2E tests** — happy path + critical negative path di real browser dari entry point hingga hasil akhir yang terlihat user
 
 ---
 
@@ -298,7 +305,57 @@ error_model:
 
 ---
 
-### 7. Assumptions Log
+### 7. Test Definition
+
+```yaml
+test_definition:
+  unit_tests:
+    # Logika state transition terisolasi
+    - id: <test-id>
+      description: "<event X dari state Y harus menghasilkan state Z>"
+      trigger_event: <EVENT_NAME>
+      initial_state: {}   # snapshot state sebelum event
+      expected_state: {}  # snapshot state yang diharapkan setelah event
+
+  component_tests:
+    # Render tiap kondisi state dengan mock data
+    - id: <test-id>
+      component_hint: <PageName atau section>
+      scenario: loading | empty | error | success | partial
+      mock_state: {}      # state yang di-inject ke komponen
+      expected_ui: "<apa yang harus terlihat/tidak terlihat di UI>"
+
+  integration_tests:
+    # Komponen + state + API call dalam satu flow
+    - id: <test-id>
+      description: "<nama flow yang diuji>"
+      steps:
+        - action: "<user action atau event>"
+          expected_state_change: "<perubahan state yang diharapkan>"
+          expected_api_call: "<endpoint yang dipanggil, jika ada>"
+      expected_result: "<kondisi akhir UI yang diharapkan>"
+
+  e2e_tests:
+    # Real browser, real flow — happy path + critical negative path
+    - id: <test-id>
+      flow: happy_path | negative_path
+      description: "<skenario yang diuji end-to-end>"
+      entry_point: "<halaman/route awal>"
+      steps:
+        - "<langkah 1>"
+        - "<langkah 2>"
+      expected_result: "<kondisi akhir yang terlihat user>"
+```
+
+> **Keterangan**:
+> - `unit_tests`: validasi event → state transition secara terisolasi
+> - `component_tests`: render semua kondisi state (loading, empty, error, success)
+> - `integration_tests`: komponen + state + API binding dalam satu flow nyata
+> - `e2e_tests`: real browser flow — minimal happy path + satu critical negative path per fitur utama
+
+---
+
+### 8. Assumptions Log
 
 | ID | Asumsi | Alasan | Dampak jika Salah |
 |----|--------|--------|------------------|
@@ -306,7 +363,7 @@ error_model:
 
 ---
 
-### 8. UI Contract Version
+### 9. UI Contract Version
 
 ```yaml
 contract_id: ui.<system-id>.<nama>.v<major>.<minor>
@@ -331,3 +388,4 @@ consumed_by:
 - `role-constraint` — tidak masuk domain styling/CSS/kode implementasi
 - `idempotent-execution` — spesifikasi yang sama untuk input yang sama
 - `minimalism-thinking` — tidak over-specify, hanya apa yang diperlukan implementor
+- `test-driven-backend-design` — referensi pola test-first untuk definisi test case UI (adaptasi ke frontend context)

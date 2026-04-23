@@ -3,7 +3,7 @@
 # Stop event: remind agent to write notulen before session ends
 set -euo pipefail
 
-MEMORY_FILE=".github/memory/memories.md"
+MEMORY_FILE="docs/memory/memories.md"
 
 # Find the next MEMORY-ID number
 if [ -f "$MEMORY_FILE" ]; then
@@ -22,7 +22,7 @@ next_id = "MEMORY-ID-${NEXT_ID}"
 now = "${NOW}"
 msg = (
     "## ✍️ Notulen Wajib Sebelum Selesai\n\n"
-    "Sebelum mengakhiri sesi ini, tulis ringkasan poin penting ke \`.github/memory/memories.md\`.\n\n"
+    "Sebelum mengakhiri sesi ini, tulis ringkasan poin penting ke \`docs/memory/memories.md\`.\n\n"
     "Catat jika ada:\n"
     "- Keputusan baru yang diambil\n"
     "- Perubahan pada agent, hook, instruction, atau konfigurasi\n"
@@ -38,7 +38,7 @@ msg = (
     "- Poin 1\n"
     "- Poin 2\n"
     "```\n\n"
-    "Gunakan format standar di \`.github/memory/memories.md\`. "
+    "Gunakan format standar di \`docs/memory/memories.md\`. "
     "Jika tidak ada yang perlu dicatat, tulis konfirmasi singkat di chat."
 )
 print(json.dumps({"systemMessage": msg}))

@@ -27,7 +27,8 @@ Sebelum memulai, verifikasi:
 
 ```
 docs/product/<nama-fitur-kebab-case>/payloads/
-├── global-context.md       ← WAJIB dikonsumsi pertama oleh semua role
+├── orchestrate-working-notes.md  ← scratchpad analisis (buat sebelum payload)
+├── global-context.md             ← WAJIB dikonsumsi pertama oleh semua role
 ├── db-payload.md
 ├── backend-payload.md
 ├── frontend-payload.md
@@ -35,9 +36,24 @@ docs/product/<nama-fitur-kebab-case>/payloads/
 └── infra-payload.md
 ```
 
+- **Buat `orchestrate-working-notes.md` dulu sebelum menulis payload apapun** — ini tempat compile semua analisis sebelum dituangkan ke file payload.
+- Setelah working notes selesai, tulis payload satu per satu secara berurutan: global → db → backend → frontend → qa → infra.
 - Jika file sudah ada: timpa seluruh isi, jangan append.
-- Semua file ditulis **bersamaan** setelah semua payload dikompilasi — jangan tulis satu per satu lalu revisi.
+- **JANGAN hanya tampilkan payload di chat** — wajib buat setiap file menggunakan tool edit sebelum melanjutkan ke file berikutnya.
 - Setelah semua file tersimpan, tampilkan di chat: path direktori, daftar contract ID yang ditetapkan, dan ringkasan deliverable per role.
+
+## Checkpoint Discipline
+- Jangan simpan context utama hanya di chat atau context window.
+- Wajib update `orchestrate-working-notes.md` setelah setiap batch analisis signifikan.
+- Minimal checkpoint yang wajib:
+  - Setelah OBSERVE (baca architecture.md + prd.md): update working notes dengan service map, entitas data, NFR, dan verifikasi prasyarat.
+  - Setelah ORIENT (petakan ke role): update working notes dengan mapping role → keputusan arsitektur, shared truth, dan contract ID yang akan ditetapkan.
+  - Setelah DECIDE (konten setiap payload siap): update working notes dengan konten final tiap payload sebelum ditulis ke file.
+- **Hard commit gate**: setelah DECIDE selesai, langsung masuk ACT dan buat semua file. Tidak boleh kembali ke analisis.
+
+## Resume Protocol
+- Setiap kali melanjutkan orchestrasi, langkah pertama: baca `orchestrate-working-notes.md` dan lanjutkan dari bagian yang belum selesai.
+- Jika working notes belum ada, mulai dari OBSERVE.
 
 ## Contract ID Convention
 
@@ -63,9 +79,11 @@ Contoh:
 - JANGAN menulis implementasi kode — payload hanya berisi objectives, constraints, guidelines, dan deliverables.
 - JANGAN duplikasi konten antara Global Context dan role payload — role payload hanya reference ke global, bukan copy.
 - JANGAN buat payload dengan `[OPEN]` atau informasi yang belum dikonfirmasi.
-- JANGAN mulai menulis file jika prasyarat belum terpenuhi.
+- JANGAN mulai menulis file payload jika prasyarat belum terpenuhi.
+- JANGAN hanya tampilkan payload di chat — wajib buat setiap file menggunakan tool edit.
 - SEMUA payload harus self-contained untuk rolenya — agent lain tidak boleh butuh baca payload role lain untuk memulai kerja.
 - WAJIB sertakan YAML block di setiap payload — ini yang membuat payload machine-readable.
+- Setelah DECIDE selesai, **segera masuk ACT dan buat semua file** — jangan tunda dengan analisis tambahan.
 
 ## Approach (OODA Loop)
 
@@ -79,6 +97,7 @@ Contoh:
 3. Identifikasi semua entitas data, events, dan API contracts yang sudah terdefinisi.
 4. Identifikasi semua NFR yang harus dipropagasi ke role payload yang relevan.
 5. Verifikasi prasyarat — jika ada `[OPEN]`, STOP dan laporkan ke user.
+6. **Checkpoint**: buat/update `orchestrate-working-notes.md` dengan service map, entitas data, NFR, dan status prasyarat sebelum lanjut.
 
 ---
 
@@ -94,27 +113,38 @@ Contoh:
 7. Identifikasi **shared truth** yang harus ada di Global Context (bukan di role payload).
 8. Identifikasi **cross-cutting concerns** yang perlu muncul di multiple payloads (misal: latency NFR muncul di backend dan infra).
 9. Tetapkan contract ID untuk setiap API, DB schema, dan event contract.
+10. **Checkpoint**: update `orchestrate-working-notes.md` dengan mapping role → keputusan arsitektur dan semua contract ID sebelum lanjut.
 
 ---
 
 ### 🎯 DECIDE — Strukturkan Setiap Payload
 > Tujuan: tentukan konten tepat untuk setiap payload — cukup untuk mulai, tidak lebih.
 
-10. Tulis Global Context: system overview, business goal, constraints, domain terms, semua contract references.
-11. Tulis DB Payload: input refs, objectives, constraints, guidelines (arah, bukan DDL), deliverables.
-12. Tulis Backend Payload: input refs, objectives, constraints, guidelines, deliverables.
-13. Tulis Frontend Payload: input refs, objectives, constraints, guidelines, deliverables.
-14. Tulis QA Payload: input refs (semua contracts), objectives, test coverage areas, failure scenarios dari architecture, deliverables.
-15. Tulis Infra Payload: input refs, objectives, platform mapping, scaling guidelines, deliverables.
-16. Validasi setiap payload: apakah role ini bisa langsung mulai bekerja hanya dari payload ini + global context?
+11. Tulis Global Context: system overview, business goal, constraints, domain terms, semua contract references.
+12. Tulis DB Payload: input refs, objectives, constraints, guidelines (arah, bukan DDL), deliverables.
+13. Tulis Backend Payload: input refs, objectives, constraints, guidelines, deliverables.
+14. Tulis Frontend Payload: input refs, objectives, constraints, guidelines, deliverables.
+15. Tulis QA Payload: input refs (semua contracts), objectives, test coverage areas, failure scenarios dari architecture, deliverables.
+16. Tulis Infra Payload: input refs, objectives, platform mapping, scaling guidelines, deliverables.
+17. Validasi setiap payload: apakah role ini bisa langsung mulai bekerja hanya dari payload ini + global context?
+18. **Checkpoint**: update `orchestrate-working-notes.md` dengan konten final semua payload, lalu **langsung masuk ACT** — tidak boleh kembali ke analisis.
 
 ---
 
-### ⚡ ACT — Tulis Semua File & Laporkan
-> Tujuan: simpan semua payload secara konsisten dan laporkan ke user.
+### ⚡ ACT — Buat Semua File & Laporkan
+> Tujuan: simpan semua payload secara konkret ke file dan laporkan ke user.
 
-17. Tulis semua 6 file ke `docs/product/<fitur>/payloads/` secara berurutan (global dulu, lalu role payloads).
-18. Tampilkan di chat:
+17. Baca `orchestrate-working-notes.md` untuk memastikan semua konten payload sudah final.
+18. **Buat file satu per satu menggunakan tool edit**, dalam urutan berikut:
+    1. `payloads/orchestrate-working-notes.md` (jika belum ada)
+    2. `payloads/global-context.md`
+    3. `payloads/db-payload.md`
+    4. `payloads/backend-payload.md`
+    5. `payloads/frontend-payload.md`
+    6. `payloads/qa-payload.md`
+    7. `payloads/infra-payload.md`
+19. Konfirmasi setiap file berhasil dibuat sebelum lanjut ke file berikutnya.
+20. Tampilkan di chat setelah semua 6 payload tersimpan:
     - Path direktori output
     - Daftar semua contract ID yang ditetapkan (format tabel)
     - Ringkasan deliverable per role (satu baris per role)
