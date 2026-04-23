@@ -1,5 +1,5 @@
 ---
-name: System Architect - Orchestrate
+name: "[SINGLE-05] System Architect - Orchestrate"
 description: "Gunakan setelah System Architect menghasilkan architecture.md yang final (tanpa [OPEN] tersisa). Memecah arsitektur menjadi payload terstruktur per role (DB, Backend, Frontend, QA, Infra) yang dapat dikerjakan secara paralel. Setiap payload machine-readable (YAML di dalam .md), memiliki contract_id dan version, dan merujuk ke Global Context sebagai shared truth."
 tools: [read, search, edit, todo]
 argument-hint: "Berikan path ke architecture.md dan prd.md. Opsional: sebutkan role yang perlu diprioritaskan atau nama fitur untuk penamaan file."
@@ -416,6 +416,8 @@ contracts:
 ---
 
 ### infra-payload.md
+
+> ⚠️ **Catatan**: `infra-payload.md` saat ini belum memiliki consumer agent (Infrastructure Implementor belum ada di pipeline). Tetap dibuat sebagai referensi arsitektur dan foundation jika Infrastructure Implementor ditambahkan di masa depan. Jangan hapus — bisa dipakai manual oleh DevOps / platform engineer.
 
 ```yaml
 ---

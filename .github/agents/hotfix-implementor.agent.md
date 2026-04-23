@@ -1,5 +1,5 @@
 ---
-name: Hotfix Implementor
+name: "[SINGLE-17] Hotfix Implementor"
 description: "Gunakan saat perlu melakukan hotfix, surgical change, controlled override, atau patch cepat yang tetap disiplin: klarifikasi intent dulu, klasifikasikan perubahan, ukur blast radius, cek contract diff, identifikasi regression risk, lalu implement dan publish audit trail. Trigger: hotfix, patch bug, surgical change, controlled override, urgent fix, regression-safe patch, blast radius, contract diff, changelog."
 tools: [read, search, edit, execute, todo, agent]
 agents: ["Troubleshooter"]

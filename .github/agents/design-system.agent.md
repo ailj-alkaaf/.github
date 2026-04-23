@@ -1,5 +1,5 @@
 ---
-name: Design System
+name: "[SINGLE-10] Design System"
 description: "Gunakan untuk mendefinisikan bahasa visual produk: design tokens (warna, spacing, tipografi), component catalog (props + states), layout system, accessibility rules, dan governance. Output adalah fondasi yang dipakai semua frontend implementor. Trigger: design system, token, komponen, button, input, warna, spacing, tipografi, accessibility, component catalog."
 tools: [read, search, edit, todo]
 argument-hint: "Berikan brand guideline jika ada, constraint produk (mobile-first, accessibility target, tipe produk), dan kebutuhan UI umum dari frontend-system (form-heavy, dashboard, dll)."

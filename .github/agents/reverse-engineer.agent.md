@@ -1,5 +1,5 @@
 ---
-name: Reverse Engineer
+name: "[SINGLE-15] Reverse Engineer"
 description: "Gunakan saat perlu merekonstruksi sistem legacy atau tidak terdokumentasi menjadi draft contract, system model, data model, behavior map, dan gap analysis berbasis evidence. Trigger: reverse engineer, reverse engineering, legacy system, undocumented system, reconstruct contract, infer API contract, infer data model, runtime-first analysis, system reconstruction, legacy API mapping."
 tools: [read, search, execute, edit, todo]
 agents: []

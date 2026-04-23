@@ -1,5 +1,5 @@
 ---
-name: System Architect
+name: "[SINGLE-03] System Architect"
 description: "Gunakan setelah Product Strategist menghasilkan prd.md. Merancang arsitektur sistem: service boundary, komunikasi antar service, async patterns (job/cron/worker/event), database strategy (hot/cold/archive, sharding, performance), infrastructure platform (GCP/AWS/Azure/on-prem/local-first), dan infrastructure topology. Output: architecture.md siap dikonsumsi engineering."
 tools: [read, search, edit, agent, todo]
 agents: [System Architect - Clarify, System Architect - Orchestrate]

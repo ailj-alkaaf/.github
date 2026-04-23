@@ -604,3 +604,18 @@ Skills spesifik untuk system-architect:
 - Setiap agent wajib punya working notes + evidence log + final output di folder target masing-masing
 - Resume wajib dimulai dengan membaca working notes dan evidence log sebelum analisis baru
 - `.github/memory/memories.md` tidak boleh dipakai sebagai log detail per target untuk agent-agent tersebut
+
+---
+
+## MEMORY-ID-041 | [KONVENSI] Checkpoint Discipline — semua agent implementor dan planner
+**Created**: 2026-04-22 UTC
+**Status**: ACTIVE
+**Agent**: general
+
+- Semua agent planner + implementor wajib punya: **working-notes** (scratchpad), **Checkpoint Discipline** section, dan **Resume Protocol** section
+- Checkpoint calls wajib ada di akhir OBSERVE, ORIENT, dan DECIDE sebelum masuk ke fase berikutnya
+- ACT selalu dimulai dengan "baca ulang working-notes" sebelum compile atau tulis kode
+- Working-notes tidak boleh berisi konten final output — hanya analisis dan keputusan intermediate
+- Jika sesi terputus: baca working-notes → lanjut dari [OPEN] → jangan ulangi dari awal
+- Agent yang sudah punya checkpoint discipline: `backend-system`, `qa-agent`, `system-architect`, `system-architect.clarify`, `system-architect.orchestrate`, `troubleshooter`, `hotfix-implementor`, `reverse-engineer`, dan (sesi ini): `frontend-system`, `database-engineer`, `interface-contract`, `technical-orchestrator`, `backend-implementor`, `frontend-implementor`, `product-strategist.clarify`
+- Working-notes naming: `<name>-working-notes.md` di `docs/product/<fitur-kebab-case>/`

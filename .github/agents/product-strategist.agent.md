@@ -1,5 +1,5 @@
 ---
-name: Product Strategist
+name: "[SINGLE-01] Product Strategist"
 description: "Gunakan saat perlu merumuskan problem statement, menyusun Global Concept, membuat PRD, mendefinisikan constraint produk, user story, dan system scenario. Cocok untuk fase discovery dan product planning, sebelum masuk ke System Architect."
 tools: [read, search, edit, execute, agent, todo]
 agents: [Product Strategist - Clarify]

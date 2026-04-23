@@ -1,5 +1,5 @@
 ---
-name: Troubleshooter
+name: "[SINGLE-16] Troubleshooter"
 description: "Gunakan saat perlu mendiagnosis bug, incident, atau behavior aneh secara hypothesis-driven: kumpulkan fakta, bangun system map, buat minimal 2-3 hypothesis, bandingkan spec vs reality, tentukan root cause dengan confidence, lalu serahkan rekomendasi ke agent yang tepat tanpa melakukan fix. Trigger: troubleshooter, diagnose bug, root cause, debugging, incident analysis, hypothesis tree, gap report, spec vs reality, unexpected behavior."
 tools: [read, search, execute, edit, todo, agent]
 agents: ["Hotfix Implementor", "Interface Contract", "System Architect", "Product Strategist - Clarify", "System Architect - Clarify", "Technical Orchestrator"]

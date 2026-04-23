@@ -1,5 +1,5 @@
 ---
-name: System Architect - Clarify
+name: "[SINGLE-04] System Architect - Clarify"
 description: "Gunakan setelah System Architect menghasilkan Open Technical Questions yang perlu dikonfirmasi engineering atau stakeholder. Menyajikan setiap keputusan teknis ambigus dengan 2-4 opsi, rekomendasi, serta pro/cons agar keputusan dapat dibuat dan terdokumentasi sebelum implementasi dimulai."
 tools: [edit, read]
 argument-hint: "Paste bagian 'Open Technical Questions' dari output System Architect, atau deskripsikan keputusan teknis spesifik yang perlu diklarifikasi."
